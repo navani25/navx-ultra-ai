@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>NavX Ultra AI – Console</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #020817;
+      --bg-soft: #020617;
+      --bg-elevated: #020617;
+      --border-subtle: #1e293b;
+      --border-strong: #334155;
+      --accent: #22c55e;
+      --accent-soft: rgba(34, 197, 94, 0.12);
+      --accent-strong: rgba(34, 197, 94, 0.4);
+      --text: #e5e7eb;
+      --text-dim: #9ca3af;
+      --danger: #fb7185;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #020617 0, #000 60%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      width: 100%;
+      height: 100vh;
+    }
+
+    @media (max-width: 900px) {
+      .app-shell {
+        grid-template-columns: 72px minmax(0, 1fr);
+      }
+    }
+
+    /* SIDEBAR */
+
+    .sidebar {
+      border-right: 1px solid var(--border-subtle);
+      background: #020617;
+      display: flex;
+      flex-direction: column;
+      padding: 10px 10px;
+    }
+
+    .sidebar-inner {
+      flex: 1;
+      border-radius: 18px;
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      background: radial-gradient(circle at top, #020617 0, #020617 60%, #020617 100%);
+      display: flex;
+      flex-direction: column;
+      padding: 10px;
+      gap: 10px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px;
+      border-radius: 12px;
+      background: radial-gradient(circle at left, rgba(34, 197, 94, 0.2), rgba(15, 23, 42, 0.95));
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+
+    .brand-orb {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      background: conic-gradient(from 180deg, #22c55e, #22c55e, #22c55e, #4ade80);
+      position: relative;
+      box-shadow: 0 0 18px rgba(34, 197, 94, 0.9);
+    }
+
+    .brand-orb::after {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border-radius: inherit;
+      background: radial-gradient(circle at 30% 25%, #e5ffe9, #052e16 60%);
+      mix-blend-mode: screen;
+    }
+
+    .brand-text h1 {
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .brand-text span {
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    @media (max-width: 900px) {
+      .brand-text {
+        display: none;
+      }
+    }
+
+    .sidebar-section-label {
+      font-size: 11px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 2px 4px;
+      margin-top: 4px;
+    }
+
+    .mode-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-top: 2px;
+    }
+
+    .mode-item {
+      border-radius: 10px;
+      padding: 7px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: rgba(15, 23, 42, 0.98);
+      color: var(--text-dim);
+      font-size: 12px;
+      transition: all 0.15s ease-out;
+    }
+
+    .mode-item-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mode-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.6);
+    }
+
+    .mode-caption {
+      font-size: 10px;
+      color: var(--text-dim);
+    }
+
+    .mode-short {
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    .mode-item.active {
+      border-color: var(--accent);
+      background: linear-gradient(135deg, rgba(22, 163, 74, 0.1), rgba(15, 23, 42, 0.98));
+      color: var(--text);
+      box-shadow: 0 0 20px rgba(34, 197, 94, 0.35);
+    }
+
+    .mode-item.active .mode-dot {
+      background: var(--accent);
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.9);
+    }
+
+    @media (max-width: 900px) {
+      .mode-short,
+      .mode-caption {
+        display: none;
+      }
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid rgba(148, 163, 184, 0.25);
+      font-size: 10px;
+      color: var(--text-dim);
+    }
+
+    .sidebar-footer strong {
+      color: var(--accent);
+    }
+
+    .profile-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.98);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      margin-top: 6px;
+    }
+
+    .avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: #e5ffe9;
+    }
+
+    .profile-text {
+      font-size: 11px;
+    }
+
+    .profile-text strong {
+      display: block;
+      font-size: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .profile-text {
+        display: none;
+      }
+    }
+
+    /* MAIN AREA */
+
+    .main {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    /* TOP WORKSPACE HEADER */
+
+    .workspace-header {
+      padding: 10px 18px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.98));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .workspace-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .workspace-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .workspace-title {
+      font-size: 16px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .workspace-badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--accent-strong);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .workspace-subtitle {
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    .workspace-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    .conn-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.9);
+    }
+
+    .workspace-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 900px) {
+      .workspace-metrics {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .metric-card {
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: radial-gradient(circle at top left, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.98));
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .metric-title {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+    }
+
+    .metric-main {
+      font-size: 13px;
+    }
+
+    .metric-sub {
+      font-size: 10px;
+      color: var(--text-dim);
+    }
+
+    /* BODY LAYOUT */
+
+    .main-body {
+      flex: 1;
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) auto;
+      background: radial-gradient(circle at bottom right, #020617 0, #000 70%);
+    }
+
+    .body-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 2.3fr) minmax(0, 1.1fr);
+      gap: 12px;
+      padding: 10px 16px;
+      height: 100%;
+    }
+
+    @media (max-width: 1100px) {
+      .body-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    /* CHAT PANEL */
+
+    .chat-panel {
+      border-radius: 16px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(15, 23, 42, 0.98);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .chat-body {
+      flex: 1;
+      padding: 10px 12px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148, 163, 184, 0.6) transparent;
+    }
+
+    .chat-body::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .chat-body::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.6);
+      border-radius: 999px;
+    }
+
+    .msg {
+      max-width: 80%;
+      padding: 9px 11px;
+      margin: 6px 0;
+      border-radius: 14px;
+      font-size: 13px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+
+    .msg.system {
+      margin: 12px auto;
+      font-size: 11px;
+      text-align: center;
+      color: var(--text-dim);
+    }
+
+    .msg.user {
+      margin-left: auto;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #e5ffe9;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg.bot {
+      margin-right: auto;
+      background: radial-gradient(circle at top left, rgba(22, 163, 74, 0.35), rgba(15, 23, 42, 0.98));
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg .label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 3px;
+      opacity: 0.85;
+    }
+
+    .msg.bot .label {
+      color: var(--accent);
+    }
+
+    /* RIGHT PANEL */
+
+    .right-panel {
+      border-radius: 16px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(15, 23, 42, 0.98);
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .rp-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .rp-title {
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .rp-tag {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--accent-strong);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .rp-subtitle {
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    .rp-section-label {
+      margin-top: 4px;
+      font-size: 11px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .tip-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .tip-card {
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(15, 23, 42, 0.98);
+      padding: 7px 8px;
+      cursor: pointer;
+      transition: all 0.12s ease-out;
+    }
+
+    .tip-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.25);
+    }
+
+    .tip-title {
+      font-size: 12px;
+    }
+
+    .tip-desc {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    .rp-footer {
+      margin-top: auto;
+      font-size: 10px;
+      color: var(--text-dim);
+    }
+
+    /* INPUT AREA */
+
+    .input-shell {
+      border-top: 1px solid var(--border-subtle);
+      padding: 8px 16px 12px 16px;
+      background: radial-gradient(circle at top, #020617 0, #000 70%);
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      background: rgba(15, 23, 42, 0.98);
+      padding: 6px 8px 6px 13px;
+    }
+
+    textarea {
+      flex: 1;
+      border: none;
+      outline: none;
+      resize: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 13px;
+      max-height: 90px;
+    }
+
+    textarea::placeholder {
+      color: var(--text-dim);
+    }
+
+    .send-btn {
+      border-radius: 999px;
+      border: none;
+      padding: 8px 14px;
+      font-size: 13px;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--accent), #16a34a);
+      color: #022c22;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 0 18px rgba(34, 197, 94, 0.9);
+      transition: all 0.08s ease-out;
+    }
+
+    .send-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+    }
+
+    .send-btn:active {
+      transform: translateY(0);
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.7);
+    }
+
+    .send-btn[disabled] {
+      opacity: 0.6;
+      cursor: default;
+      box-shadow: none;
+    }
+
+    .status-line {
+      font-size: 11px;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 5px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+    }
+
+    .status-dot.idle {
+      background: rgba(148, 163, 184, 0.9);
+    }
+
+    .status-dot.loading {
+      background: var(--accent);
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.9);
+    }
+
+    .status-dot.error {
+      background: var(--danger);
+      box-shadow: 0 0 10px rgba(248, 113, 113, 0.9);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-inner">
+        <div>
+          <div class="brand-row">
+            <div class="brand-orb"></div>
+            <div class="brand-text">
+              <h1>NavX Ultra AI</h1>
+              <span>Workspace console</span>
+            </div>
+          </div>
+
+          <div class="sidebar-section-label">Mode groups</div>
+          <div class="mode-list" id="modeList">
+            <div class="mode-item active" data-mode="general">
+              <div class="mode-item-left">
+                <div class="mode-dot"></div>
+                <div>
+                  <div>General</div>
+                  <div class="mode-caption">ChatGPT-style</div>
+                </div>
+              </div>
+              <span class="mode-short">G</span>
+            </div>
+
+            <div class="mode-item" data-mode="dev">
+              <div class="mode-item-left">
+                <div class="mode-dot"></div>
+                <div>
+                  <div>Dev Core</div>
+                  <div class="mode-caption">Code • Web • Game</div>
+                </div>
+              </div>
+              <span class="mode-short">D</span>
+            </div>
+
+            <div class="mode-item" data-mode="anime_game">
+              <div class="mode-item-left">
+                <div class="mode-dot"></div>
+                <div>
+                  <div>Anime / 3D</div>
+                  <div class="mode-caption">Worlds • Battles</div>
+                </div>
+              </div>
+              <span class="mode-short">A</span>
+            </div>
+
+            <div class="mode-item" data-mode="assistant">
+              <div class="mode-item-left">
+                <div class="mode-dot"></div>
+                <div>
+                  <div>Assistant</div>
+                  <div class="mode-caption">Tamil + English</div>
+                </div>
+              </div>
+              <span class="mode-short">P</span>
+            </div>
+
+            <div class="mode-item" data-mode="edu">
+              <div class="mode-item-left">
+                <div class="mode-dot"></div>
+                <div>
+                  <div>Edu Core</div>
+                  <div class="mode-caption">Study helper</div>
+                </div>
+              </div>
+              <span class="mode-short">E</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sidebar-footer">
+          Running on <strong>localhost</strong><br />
+          Owned by <strong>Navaneethan</strong> · No OpenAI dependency.
+          <div class="profile-row">
+            <div class="avatar">N</div>
+            <div class="profile-text">
+              <strong>Navaneethan</strong>
+              <span>Workspace owner</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+      <!-- HEADER -->
+      <header class="workspace-header">
+        <div class="workspace-top">
+          <div class="workspace-left">
+            <div class="workspace-title">
+              <span id="wsTitle">General workspace</span>
+              <span class="workspace-badge" id="wsBadge">Mode: General</span>
+            </div>
+            <div class="workspace-subtitle" id="wsSubtitle">
+              Use this space for normal conversations, planning and quick thinking.
+            </div>
+          </div>
+          <div class="workspace-right">
+            <div class="conn-dot"></div>
+            <span>Backend: http://127.0.0.1:8000</span>
+          </div>
+        </div>
+
+        <div class="workspace-metrics">
+          <div class="metric-card">
+            <div class="metric-title">Brain profile</div>
+            <div class="metric-main" id="m1Main">Balanced reasoning</div>
+            <div class="metric-sub" id="m1Sub">Mix of creativity and logic, good default choice.</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-title">Best suited for</div>
+            <div class="metric-main" id="m2Main">Ideas • planning • chat</div>
+            <div class="metric-sub" id="m2Sub">Try this for high-level thinking and decisions.</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-title">Language behaviour</div>
+            <div class="metric-main" id="m3Main">Tamil + English aware</div>
+            <div class="metric-sub" id="m3Sub">Understands mixed Tamil / English input automatically.</div>
+          </div>
+        </div>
+      </header>
+
+      <!-- BODY -->
+      <section class="main-body">
+        <div class="body-grid">
+          <!-- CHAT -->
+          <section class="chat-panel">
+            <div class="chat-body" id="chatBody">
+              <div class="msg system">
+                👋 <strong>Welcome, Navaneethan!</strong><br />
+                This is your NavX Ultra AI console.<br />
+                Pick a mode from the left, type below and send. The right panel shows quick prompts and mode info.
+              </div>
+            </div>
+          </section>
+
+          <!-- RIGHT PANEL -->
+          <aside class="right-panel">
+            <div class="rp-header">
+              <div>
+                <div class="rp-title" id="rpTitle">General tools</div>
+                <div class="rp-subtitle" id="rpSubtitle">Quick prompts for this workspace.</div>
+              </div>
+              <span class="rp-tag" id="rpTag">General</span>
+            </div>
+
+            <div class="rp-section-label">Suggested prompts</div>
+            <div class="tip-list" id="tipList">
+              <!-- Filled by JS -->
+            </div>
+
+            <div class="rp-section-label" style="margin-top: 8px;">Notes</div>
+            <div class="rp-footer">
+              Each mode acts almost like a different "brain".<br />
+              This console UI makes it feel like a private ChatGPT Team dashboard under your name.
+            </div>
+          </aside>
+        </div>
+
+        <!-- INPUT -->
+        <div class="input-shell">
+          <div class="input-row">
+            <textarea
+              id="userInput"
+              rows="1"
+              placeholder="Type your message here… (Tamil / English / Tanglish supported)"
+            ></textarea>
+            <button id="sendBtn" class="send-btn">
+              <span>Send</span>
+              <span>➤</span>
+            </button>
+          </div>
+          <div class="status-line">
+            <span class="status-dot idle" id="statusDot"></span>
+            <span id="statusLabel">Idle</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const API_URL = "http://127.0.0.1:8000/api/chat";
+
+    const modeButtons = document.querySelectorAll(".mode-item");
+    const chatBody = document.getElementById("chatBody");
+    const userInput = document.getElementById("userInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const statusDot = document.getElementById("statusDot");
+    const statusLabel = document.getElementById("statusLabel");
+
+    const wsTitle = document.getElementById("wsTitle");
+    const wsBadge = document.getElementById("wsBadge");
+    const wsSubtitle = document.getElementById("wsSubtitle");
+    const m1Main = document.getElementById("m1Main");
+    const m1Sub = document.getElementById("m1Sub");
+    const m2Main = document.getElementById("m2Main");
+    const m2Sub = document.getElementById("m2Sub");
+    const m3Main = document.getElementById("m3Main");
+    const m3Sub = document.getElementById("m3Sub");
+
+    const rpTitle = document.getElementById("rpTitle");
+    const rpSubtitle = document.getElementById("rpSubtitle");
+    const rpTag = document.getElementById("rpTag");
+    const tipList = document.getElementById("tipList");
+
+    let currentMode = "general";
+    let isSending = false;
+
+    const modeConfig = {
+      general: {
+        wsTitle: "General workspace",
+        wsBadge: "Mode: General",
+        wsSubtitle: "Use this space for chat, planning, ideas and overall reasoning.",
+        metrics: {
+          m1Main: "Balanced reasoning",
+          m1Sub: "Good mix of creativity and logic for any topic.",
+          m2Main: "Ideas • planning • brainstorming",
+          m2Sub: "Use when you don't know which mode to choose.",
+          m3Main: "Tamil + English aware",
+          m3Sub: "Understands and can respond in English / Tamil / Tanglish.",
+        },
+        rpTitle: "General tools",
+        rpSubtitle: "Quick prompts for life planning and thinking.",
+        rpTag: "General",
+        tips: [
+          {
+            title: "Plan my full week",
+            desc: "Balance learning, YouTube, anime and health.",
+            prompt:
+              "Help me plan my full week with a balance of learning, coding, YouTube content, anime time and health, day by day."
+          },
+          {
+            title: "Life goal breakdown",
+            desc: "Split big dreams into small actions.",
+            prompt:
+              "I will give you a big long-term goal. Break it down into yearly, monthly and weekly actions that are realistic."
+          },
+          {
+            title: "Content ideas",
+            desc: "YouTube / Reels ideas.",
+            prompt:
+              "Suggest 20 YouTube and Reels content ideas for my channel based on anime, gaming, AI and web development."
+          }
+        ]
+      },
+      dev: {
+        wsTitle: "Dev core workspace",
+        wsBadge: "Mode: Dev",
+        wsSubtitle: "Use this for serious coding, website building and game logic.",
+        metrics: {
+          m1Main: "Coding & web brain",
+          m1Sub: "Understands HTML, CSS, JS, React, Python, C++ basics.",
+          m2Main: "Game + web projects",
+          m2Sub: "Best for full project structure and clean code.",
+          m3Main: "Production mindset",
+          m3Sub: "Gives explanations plus full working examples.",
+        },
+        rpTitle: "Dev shortcuts",
+        rpSubtitle: "Generate code and architectures faster.",
+        rpTag: "Dev",
+        tips: [
+          {
+            title: "Full landing page",
+            desc: "Responsive site with sections.",
+            prompt:
+              "Create a fully responsive landing page with hero section, features, pricing cards and contact form using pure HTML, CSS and a bit of JavaScript."
+          },
+          {
+            title: "2D game architecture",
+            desc: "Entities, components & systems.",
+            prompt:
+              "Design a complete 2D action game architecture including entities, components, systems, input handling, physics and level flow."
+          },
+          {
+            title: "Debug my code",
+            desc: "Explain and fix error.",
+            prompt:
+              "I will paste some code and an error. Explain clearly what is wrong and give fixed code with comments."
+          }
+        ]
+      },
+      anime_game: {
+        wsTitle: "Anime / 3D workspace",
+        wsBadge: "Mode: Anime / 3D",
+        wsSubtitle: "Perfect for anime storylines, worlds, bosses and 3D prompts.",
+        metrics: {
+          m1Main: "Anime world builder",
+          m1Sub: "Creates cinematic worlds, powers and characters.",
+          m2Main: "Game-ready prompts",
+          m2Sub: "Outputs long structured prompts for AI/3D engines.",
+          m3Main: "Battle & progression design",
+          m3Sub: "Use for boss fights, quests, skill trees and loot.",
+        },
+        rpTitle: "World & battle tools",
+        rpSubtitle: "Use these for game-ready content.",
+        rpTag: "Anime / 3D",
+        tips: [
+          {
+            title: "Demon Slayer open world",
+            desc: "3D game world layout.",
+            prompt:
+              "Create a detailed 3D open-world prompt inspired by Demon Slayer with villages, forests, demon nests, boss arenas and day-night cycles, ready for a game engine."
+          },
+          {
+            title: "Boss fight design",
+            desc: "Phases, patterns, rewards.",
+            prompt:
+              "Design a full anime-style boss fight with 3 phases, attack patterns, telegraphs, weak points and rewards."
+          },
+          {
+            title: "Skill tree",
+            desc: "Progress system for main hero.",
+            prompt:
+              "Create a full skill tree for a main hero including offensive, defensive and mobility branches, with unlock order and synergy between skills."
+          }
+        ]
+      },
+      assistant: {
+        wsTitle: "Personal assistant workspace",
+        wsBadge: "Mode: Assistant",
+        wsSubtitle: "Talk like with a smart friend in Tamil / English / Tanglish.",
+        metrics: {
+          m1Main: "Life organisation",
+          m1Sub: "Helps with planning, decisions and habits.",
+          m2Main: "Motivation & mindset",
+          m2Sub: "Best when feeling stuck or confused.",
+          m3Main: "Tamil + English tone",
+          m3Sub: "Replies in the same style you use.",
+        },
+        rpTitle: "Assistant tools",
+        rpSubtitle: "Daily life support.",
+        rpTag: "Assistant",
+        tips: [
+          {
+            title: "Daily schedule (Tamil)",
+            desc: "Full day balancing.",
+            prompt:
+              "Enakku kalai la ezhunthu night varaikkum full day schedule plan pannitu sollu, learning + YouTube + anime + rest balance ah irukanum."
+          },
+          {
+            title: "Decision helper",
+            desc: "Compare two options.",
+            prompt:
+              "I will give you two options. Analyse pros and cons in detail and honestly say which fits me better and why."
+          },
+          {
+            title: "Motivation reset",
+            desc: "When feeling lazy.",
+            prompt:
+              "Assume I lost motivation and feel very lazy. Give me a short but strong pep talk and a simple 3-day reset plan."
+          }
+        ]
+      },
+      edu: {
+        wsTitle: "Edu core workspace",
+        wsBadge: "Mode: Edu",
+        wsSubtitle: "Use this as a personal tutor for any subject or programming.",
+        metrics: {
+          m1Main: "Concept clarity",
+          m1Sub: "Explains from basics to advanced step-by-step.",
+          m2Main: "Exam-focused",
+          m2Sub: "Great for revision plans and practice questions.",
+          m3Main: "Programming learning",
+          m3Sub: "Good for C, C++, Python and web fundamentals.",
+        },
+        rpTitle: "Study tools",
+        rpSubtitle: "Use to understand and revise faster.",
+        rpTag: "Edu",
+        tips: [
+          {
+            title: "Explain a topic",
+            desc: "Simple → deep explanation.",
+            prompt:
+              "Explain Newton's third law first in very simple words, then with formulas and then with real-life examples."
+          },
+          {
+            title: "30-day study plan",
+            desc: "Exam preparation.",
+            prompt:
+              "Create a 30-day study plan for my exams with daily targets, weekly revision days and last 3 days for only revision and mock tests."
+          },
+          {
+            title: "Learn C++ basics",
+            desc: "With examples and practice.",
+            prompt:
+              "Teach me C++ from scratch with small examples, explanations and 5 practice questions after each major topic."
+          }
+        ]
+      }
+    };
+
+    function setStatus(state, text) {
+      statusLabel.textContent = text;
+      statusDot.classList.remove("idle", "loading", "error");
+      statusDot.classList.add(state);
+    }
+
+    function appendMessage(role, text) {
+      const div = document.createElement("div");
+      if (role === "system") {
+        div.className = "msg system";
+        div.textContent = text;
+      } else {
+        div.className = "msg " + role;
+        const label = document.createElement("div");
+        label.className = "label";
+        label.textContent = role === "user" ? "You" : "NavX Ultra AI";
+        const body = document.createElement("div");
+        body.textContent = text;
+        div.appendChild(label);
+        div.appendChild(body);
+      }
+      chatBody.appendChild(div);
+      chatBody.scrollTop = chatBody.scrollHeight;
+    }
+
+    function renderModeUI(mode) {
+      const cfg = modeConfig[mode];
+
+      wsTitle.textContent = cfg.wsTitle;
+      wsBadge.textContent = cfg.wsBadge;
+      wsSubtitle.textContent = cfg.wsSubtitle;
+
+      m1Main.textContent = cfg.metrics.m1Main;
+      m1Sub.textContent = cfg.metrics.m1Sub;
+      m2Main.textContent = cfg.metrics.m2Main;
+      m2Sub.textContent = cfg.metrics.m2Sub;
+      m3Main.textContent = cfg.metrics.m3Main;
+      m3Sub.textContent = cfg.metrics.m3Sub;
+
+      rpTitle.textContent = cfg.rpTitle;
+      rpSubtitle.textContent = cfg.rpSubtitle;
+      rpTag.textContent = cfg.rpTag;
+
+      tipList.innerHTML = "";
+      cfg.tips.forEach((t) => {
+        const card = document.createElement("div");
+        card.className = "tip-card";
+        card.innerHTML = `
+          <div class="tip-title">${t.title}</div>
+          <div class="tip-desc">${t.desc}</div>
+        `;
+        card.addEventListener("click", () => {
+          userInput.value = t.prompt;
+          userInput.focus();
+        });
+        tipList.appendChild(card);
+      });
+    }
+
+    modeButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mode = btn.dataset.mode;
+        currentMode = mode;
+        modeButtons.forEach((b) => b.classList.toggle("active", b === btn));
+        renderModeUI(mode);
+      });
+    });
+
+    renderModeUI("general");
+
+    async function sendMessage() {
+      if (isSending) return;
+      const text = userInput.value.trim();
+      if (!text) return;
+
+      appendMessage("user", text);
+      userInput.value = "";
+      isSending = true;
+      sendBtn.disabled = true;
+      setStatus("loading", "Thinking…");
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ mode: currentMode, message: text })
+        });
+
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        appendMessage("bot", data.reply || "[Empty response]");
+        setStatus("idle", "Ready");
+      } catch (err) {
+        console.error(err);
+        appendMessage(
+          "system",
+          "⚠️ Error talking to backend. Is `uvicorn backend.app:app --reload` running?"
+        );
+        setStatus("error", "Connection error");
+      } finally {
+        isSending = false;
+        sendBtn.disabled = false;
+      }
+    }
+
+    sendBtn.addEventListener("click", sendMessage);
+    userInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+  </script>
+</body>
+</html>
